@@ -14,7 +14,7 @@ class CashMovement extends Model
     ];
 
     protected $casts = [
-        'amount'     => 'decimal:2',
+        'amount'     => 'float',
         'created_at' => 'datetime',
     ];
 }

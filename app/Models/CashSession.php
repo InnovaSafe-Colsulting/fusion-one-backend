@@ -15,10 +15,10 @@ class CashSession extends Model
     ];
 
     protected $casts = [
-        'opening_amount'  => 'decimal:2',
-        'expected_amount' => 'decimal:2',
-        'actual_amount'   => 'decimal:2',
-        'difference'      => 'decimal:2',
+        'opening_amount'  => 'float',
+        'expected_amount' => 'float',
+        'actual_amount'   => 'float',
+        'difference'      => 'float',
         'opened_at'       => 'datetime',
         'closed_at'       => 'datetime',
     ];

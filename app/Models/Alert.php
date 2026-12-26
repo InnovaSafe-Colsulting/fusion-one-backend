@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use App\Enums\AlertType;
 use Illuminate\Database\Eloquent\Model;
 
 class Alert extends Model
@@ -14,7 +13,6 @@ class Alert extends Model
     ];
 
     protected $casts = [
-        'type'        => AlertType::class,
         'resolved_at' => 'datetime',
         'created_at'  => 'datetime',
     ];

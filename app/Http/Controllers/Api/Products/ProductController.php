@@ -6,27 +6,27 @@ use App\Jobs\BulkImportProductsJob;
 use App\Exports\ProductsTemplateExport;
 use App\Http\Controllers\Controller;
 use App\Imports\ProductsImport;
+use App\Models\Product;
 use App\Services\CacheService;
 use App\Services\Products\ProductService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Maatwebsite\Excel\Facades\Excel;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Throwable;
+use App\Context\TenantContext;
 use Tymon\JWTAuth\Facades\JWTAuth;
 
 class ProductController extends Controller
 {
-    public function __construct(private ProductService $service) {}
+    public function __construct(private ProductService $service, private TenantContext $tenantContext) {}
 
     public function activeProducts(): JsonResponse
     {
-        $tenantId = JWTAuth::parseToken()->getPayload()->get('tenantId');
-
-        $products = DB::table('products')
-            ->where('tenant_id', $tenantId)
-            ->where('is_active', true)
+        $products = Product::where('tenant_id', $this->tenantContext->getTenantId())
+            ->where('is_active', '1')
             ->select('id', 'name', 'price')
             ->orderBy('name')
             ->get();

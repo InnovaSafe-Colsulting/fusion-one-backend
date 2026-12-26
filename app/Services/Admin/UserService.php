@@ -10,7 +10,7 @@ class UserService
 
     public function getAll(array $filters = []): mixed
     {
-        return $this->repository->allWithRelations();
+        return $this->repository->allWithRelations($filters);
     }
 
     public function getById(int $id): mixed

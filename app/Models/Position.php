@@ -8,5 +8,5 @@ class Position extends Model
 {
     public $timestamps = false;
 
-    protected $fillable = ['tenant_id', 'name', 'description'];
+    protected $fillable = ['tenant_id', 'name', 'description', 'status'];
 }

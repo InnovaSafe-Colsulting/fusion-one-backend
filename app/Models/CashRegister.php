@@ -13,4 +13,9 @@ class CashRegister extends Model
     protected $casts = [
         'is_active' => 'integer',
     ];
+
+    public function activeSession()
+    {
+        return $this->hasOne(CashSession::class)->where('status', 'open');
+    }
 }

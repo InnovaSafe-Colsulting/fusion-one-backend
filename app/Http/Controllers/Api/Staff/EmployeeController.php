@@ -36,4 +36,14 @@ class EmployeeController extends Controller
         $this->service->delete($id);
         return response()->json(null, 204);
     }
+
+    public function toggleStatus(int $id): JsonResponse
+    {
+        return response()->json($this->service->toggleStatus($id));
+    }
+
+    public function performance(int $id): JsonResponse
+    {
+        return response()->json($this->service->performance($id));
+    }
 }

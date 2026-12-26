@@ -2,39 +2,35 @@
 
 namespace App\Http\Controllers\Api\Admin;
 
+use App\Context\TenantContext;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\UpdateCompanyRequest;
 use App\Http\Requests\Admin\UpdateFiscalDataRequest;
 use App\Http\Requests\Admin\UploadLogoRequest;
-use App\Models\Tenats;
+use App\Models\Tenants;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
-use Tymon\JWTAuth\Facades\JWTAuth;
 
 class CompanyController extends Controller
 {
+    public function __construct(private TenantContext $tenantContext) {}
+
     public function show(): JsonResponse
     {
-        $payload  = JWTAuth::parseToken()->getPayload();
-        $tenantId = $payload->get('tenantId');
-        $userId   = $payload->get('sub');
+        $tenantId = $this->tenantContext->getTenantId();
 
-        $tenant = Tenats::findOrFail($tenantId);
-        $user   = User::select('id', 'first_name', 'last_name', 'email', 'cellphone', 'is_active', 'last_login_at')
-            ->findOrFail($userId);
+        $tenant = Tenants::findOrFail($tenantId);
+        $user   = User::select('id', 'first_name', 'last_name', 'email', 'cellphone', 'is_active', 'last_login_at')->findOrFail(auth()->id() ?? 1);
 
-        return response()->json([
-            'tenant' => $tenant,
-            'user'   => $user,
-        ]);
+        return response()->json(['tenant' => $tenant, 'user' => $user]);
     }
 
     public function update(UpdateCompanyRequest $request): JsonResponse
     {
-        $tenantId = JWTAuth::parseToken()->getPayload()->get('tenantId');
-        $tenant   = Tenats::findOrFail($tenantId);
+        $tenantId = $this->tenantContext->getTenantId();
+        $tenant   = Tenants::findOrFail($tenantId);
         $tenant->update($request->validated());
 
         return response()->json($tenant->fresh());
@@ -42,8 +38,8 @@ class CompanyController extends Controller
 
     public function uploadLogo(UploadLogoRequest $request): JsonResponse
     {
-        $tenantId = JWTAuth::parseToken()->getPayload()->get('tenantId');
-        $tenant   = Tenats::findOrFail($tenantId);
+        $tenantId = $this->tenantContext->getTenantId();
+        $tenant   = Tenants::findOrFail($tenantId);
 
         if ($tenant->logo && Storage::disk('public')->exists($tenant->logo)) {
             Storage::disk('public')->delete($tenant->logo);
@@ -57,8 +53,8 @@ class CompanyController extends Controller
 
     public function deleteLogo(): JsonResponse
     {
-        $tenantId = JWTAuth::parseToken()->getPayload()->get('tenantId');
-        $tenant   = Tenats::findOrFail($tenantId);
+        $tenantId = $this->tenantContext->getTenantId();
+        $tenant   = Tenants::findOrFail($tenantId);
 
         if ($tenant->logo && Storage::disk('public')->exists($tenant->logo)) {
             Storage::disk('public')->delete($tenant->logo);
@@ -71,7 +67,7 @@ class CompanyController extends Controller
 
     public function fiscalData(): JsonResponse
     {
-        $tenantId = JWTAuth::parseToken()->getPayload()->get('tenantId');
+        $tenantId = $this->tenantContext->getTenantId();
 
         $data = DB::table('tenant_fiscal_data')
             ->join('tenants', 'tenants.id', '=', 'tenant_fiscal_data.tenant_id')
@@ -92,7 +88,7 @@ class CompanyController extends Controller
 
     public function updateFiscalData(UpdateFiscalDataRequest $request): JsonResponse
     {
-        $tenantId = JWTAuth::parseToken()->getPayload()->get('tenantId');
+        $tenantId = $this->tenantContext->getTenantId();
 
         $fiscal = DB::table('tenant_fiscal_data')->where('tenant_id', $tenantId)->first();
 
@@ -113,7 +109,7 @@ class CompanyController extends Controller
 
     public function deleteFiscalData(): JsonResponse
     {
-        $tenantId = JWTAuth::parseToken()->getPayload()->get('tenantId');
+        $tenantId = $this->tenantContext->getTenantId();
 
         DB::table('tenant_fiscal_data')
             ->where('tenant_id', $tenantId)

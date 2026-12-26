@@ -3,7 +3,10 @@
 namespace App\Models;
 
 use App\Enums\InvoiceStatus;
+use App\Models\Customer;
+use App\Models\Order;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Invoice extends Model
 {
@@ -23,4 +26,14 @@ class Invoice extends Model
         'issued_at' => 'datetime',
         'status'    => InvoiceStatus::class,
     ];
+
+    public function order(): BelongsTo
+    {
+        return $this->belongsTo(Order::class);
+    }
+
+    public function customer(): BelongsTo
+    {
+        return $this->belongsTo(Customer::class);
+    }
 }

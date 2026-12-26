@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\AlertType;
 use App\Models\Alert;
 
 class AlertService
@@ -19,8 +20,8 @@ class AlertService
             'total' => $alerts->count(),
             'data'  => $alerts->map(fn($a) => [
                 'id'         => $a->id,
-                'type'       => $a->type->value,
-                'label'      => $a->type->label(),
+                'type'       => $a->type,
+                'label'      => AlertType::tryFrom($a->type)?->label() ?? $a->type,
                 'severity'   => $a->severity,
                 'message'    => $a->message,
                 'created_at' => $a->created_at,

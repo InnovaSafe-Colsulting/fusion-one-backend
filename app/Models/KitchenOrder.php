@@ -2,8 +2,8 @@
 
 namespace App\Models;
 
-use App\Enums\KitchenOrderStatus;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class KitchenOrder extends Model
 {
@@ -15,14 +15,13 @@ class KitchenOrder extends Model
     ];
 
     protected $casts = [
-        'status'       => KitchenOrderStatus::class,
         'received_at'  => 'datetime',
         'started_at'   => 'datetime',
         'ready_at'     => 'datetime',
         'delivered_at' => 'datetime',
     ];
 
-    public function order()
+    public function order(): BelongsTo
     {
         return $this->belongsTo(Order::class);
     }

@@ -36,4 +36,14 @@ class CashRegisterController extends Controller
         $this->service->delete($id);
         return response()->json(null, 204);
     }
+
+    public function current(Request $request): JsonResponse
+    {
+        return response()->json($this->service->current($request->all()));
+    }
+
+    public function close(Request $request, int $id): JsonResponse
+    {
+        return response()->json($this->service->close($id, $request->all()));
+    }
 }

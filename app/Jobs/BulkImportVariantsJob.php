@@ -2,6 +2,7 @@
 
 namespace App\Jobs;
 
+use App\Models\ProductVariant;
 use App\Imports\RawImport;
 use App\Exports\BulkImportVariantsErrorsExport;
 use App\Mail\BulkImportVariantResultMail;
@@ -92,7 +93,7 @@ class BulkImportVariantsJob implements ShouldQueue
                         ->update(['error' => implode(', ', $errors)]);
                     $errorsCount++;
                 } else {
-                    DB::table('product_variants')->insert([
+                    ProductVariant::create([
                         'product_id' => (int) $row->product_id,
                         'name'       => $row->name,
                         'sku'        => $row->sku ?: null,
@@ -100,8 +101,6 @@ class BulkImportVariantsJob implements ShouldQueue
                         'price'      => (float) $row->price,
                         'cost'       => (float) $row->cost,
                         'is_active'  => $row->is_active === '1' || $row->is_active === 'true',
-                        'created_at' => now(),
-                        'updated_at' => now(),
                     ]);
                     $registersOk++;
                 }

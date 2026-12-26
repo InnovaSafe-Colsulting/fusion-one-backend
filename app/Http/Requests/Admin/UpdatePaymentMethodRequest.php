@@ -2,12 +2,9 @@
 
 namespace App\Http\Requests\Admin;
 
-use App\Enums\PaymentMethodType;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Exceptions\HttpResponseException;
-use Illuminate\Validation\Rules\Enum;
-use Tymon\JWTAuth\Facades\JWTAuth;
 
 class UpdatePaymentMethodRequest extends FormRequest
 {
@@ -18,14 +15,12 @@ class UpdatePaymentMethodRequest extends FormRequest
 
     public function rules(): array
     {
-        $tenantId = JWTAuth::parseToken()->getPayload()->get('tenantId');
-        $id = $this->route('payment_method');
-
         return [
-            'name'      => 'required|string|max:100',
-            'code'      => "required|string|max:50|unique:payment_methods,code,{$id},id,tenant_id,{$tenantId}",
-            'type'      => ['required', new Enum(PaymentMethodType::class)],
-            'is_active' => 'boolean',
+            'name'        => 'required|string|max:100',
+            'value'       => 'nullable|string|max:100',
+            'description' => 'nullable|string',
+            'config'      => 'nullable|array',
+            'is_active'   => 'boolean',
         ];
     }
 

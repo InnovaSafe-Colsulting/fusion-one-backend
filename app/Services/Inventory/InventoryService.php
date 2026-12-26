@@ -43,6 +43,11 @@ class InventoryService
         return $this->repository->findByProductAndWarehouse($productId, $warehouseId);
     }
 
+    public function getStock(array $filters = []): mixed
+    {
+        return $this->repository->stock($filters);
+    }
+
     public function delete(int $id): bool
     {
         return $this->repository->delete($id);

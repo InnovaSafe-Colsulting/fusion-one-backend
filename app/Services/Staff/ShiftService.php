@@ -10,7 +10,7 @@ class ShiftService
 
     public function getAll(array $filters = []): mixed
     {
-        return $this->repository->all($filters);
+        return $this->repository->allWithFilters($filters);
     }
 
     public function getById(int $id): mixed
@@ -31,5 +31,10 @@ class ShiftService
     public function delete(int $id): bool
     {
         return $this->repository->delete($id);
+    }
+
+    public function toggleStatus(int $id, string $status): mixed
+    {
+        return $this->repository->toggleStatus($id, $status);
     }
 }

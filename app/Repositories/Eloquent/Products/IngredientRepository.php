@@ -21,17 +21,17 @@ class IngredientRepository extends BaseRepository implements IngredientRepositor
     public function all(array $filters = []): mixed
     {
         $query = $this->model->newQuery()
-            ->leftJoin('categories', 'categories.id', '=', 'ingredients.category_id')
-            ->where('ingredients.tenant_id', $this->getTenantId())
+            ->leftJoin('categories', 'categories.id', '=', 'inventory_details.category_id')
+            ->where('inventory_details.tenant_id', $this->getTenantId())
             ->select(
-                'ingredients.id', 'ingredients.name', 'ingredients.sku',
-                'ingredients.unit', 'ingredients.cost', 'ingredients.is_active',
-                'ingredients.category_id', 'categories.name as category_name'
+                'inventory_details.id', 'inventory_details.name', 'inventory_details.sku',
+                'inventory_details.unit', 'inventory_details.cost', 'inventory_details.is_active',
+                'inventory_details.category_id', 'categories.name as category_name'
             )
-            ->orderBy('ingredients.name');
+            ->orderBy('inventory_details.name');
 
         if (!empty($filters['name'])) {
-            $query->where('ingredients.name', 'like', '%' . $filters['name'] . '%');
+            $query->where('inventory_details.name', 'like', '%' . $filters['name'] . '%');
         }
 
         return $query->paginate(20);

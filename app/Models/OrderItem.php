@@ -9,7 +9,7 @@ class OrderItem extends Model
     public $timestamps = false;
 
     protected $fillable = [
-        'order_id', 'product_id', 'product_variant_id', 'quantity',
+        'order_id', 'product_id', 'product_variant_id', 'dish_id', 'quantity',
         'unit_price', 'discount', 'tax', 'subtotal', 'notes', 'status',
     ];
 
@@ -24,5 +24,10 @@ class OrderItem extends Model
     public function product()
     {
         return $this->belongsTo(Product::class);
+    }
+
+    public function dish()
+    {
+        return $this->belongsTo(Dish::class);
     }
 }

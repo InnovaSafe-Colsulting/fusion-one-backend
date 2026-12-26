@@ -49,6 +49,16 @@ class AuthController extends Controller
         return response()->json($result);
     }
 
+    public function refresh(): JsonResponse
+    {
+        try {
+            $newToken = JWTAuth::refresh(JWTAuth::getToken());
+            return response()->json(['accessToken' => $newToken]);
+        } catch (\Exception) {
+            return response()->json(['message' => 'Token inválido o expirado.'], 401);
+        }
+    }
+
     public function forgotPassword(ForgotPasswordRequest $request): JsonResponse
     {
         $this->authService->forgotPassword($request->email);

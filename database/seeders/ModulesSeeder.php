@@ -28,7 +28,8 @@ class ModulesSeeder extends Seeder
         $music          = Module::create(['name' => 'Música',                 'slug' => 'music',        'description' => 'Background music management',               'parent_id' => null, 'sub_parent_id' => null, 'sub_identifier' => null, 'is_active' => true]);
         $reports        = Module::create(['name' => 'Reportes',               'slug' => 'reports',      'description' => 'Reports and analytics',                     'parent_id' => null, 'sub_parent_id' => null, 'sub_identifier' => null, 'is_active' => true]);
         $reservations   = Module::create(['name' => 'Reservas',               'slug' => 'reservations', 'description' => 'Table and space reservation management',    'parent_id' => null, 'sub_parent_id' => null, 'sub_identifier' => null, 'is_active' => true]);
-        $delivery       = Module::create(['name' => 'Delivery',               'slug' => 'delivery',     'description' => 'Delivery order management',                 'parent_id' => null, 'sub_parent_id' => null, 'sub_identifier' => null, 'is_active' => true]);
+        $delivery       = Module::create(['name' => 'Entregas',               'slug' => 'delivery',     'description' => 'Delivery order management',                 'parent_id' => null, 'sub_parent_id' => null, 'sub_identifier' => null, 'is_active' => true]);
+        $delivery       = Module::create(['name' => 'Billar',                 'slug' => 'Billar',       'description' => 'When you need play billar',                 'parent_id' => null, 'sub_parent_id' => null, 'sub_identifier' => null, 'is_active' => true]);
 
         // Nivel 1: Hijos de Administración
         $empresa     = Module::create(['name' => 'Empresa',          'slug' => 'company',          'description' => 'Everything about the company',     'parent_id' => $admin->id, 'sub_parent_id' => 1, 'sub_identifier' => null, 'is_active' => true]);

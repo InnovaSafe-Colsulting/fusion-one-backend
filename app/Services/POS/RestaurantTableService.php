@@ -37,4 +37,34 @@ class RestaurantTableService
     {
         return $this->repository->delete($id);
     }
+
+    public function tableStatus(int $id): mixed
+    {
+        return $this->repository->tableStatus($id);
+    }
+
+    public function activeOrder(int $tableId): mixed
+    {
+        return $this->repository->activeOrder($tableId);
+    }
+
+    public function openOrder(int $tableId, array $data): mixed
+    {
+        return $this->repository->openOrder($tableId, $data);
+    }
+
+    public function transferOrder(int $tableId, int $targetTableId): mixed
+    {
+        return $this->repository->transferOrder($tableId, $targetTableId);
+    }
+
+    public function mergeOrders(int $tableId, int $sourceTableId): mixed
+    {
+        return $this->repository->mergeOrders($tableId, $sourceTableId);
+    }
+
+    public function closeOrder(int $tableId): mixed
+    {
+        return $this->repository->closeOrder($tableId);
+    }
 }

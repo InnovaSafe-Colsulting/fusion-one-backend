@@ -2,17 +2,16 @@
 
 namespace App\Models;
 
-use App\Enums\PaymentMethodType;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class PaymentMethod extends Model
 {
-    protected $fillable = ['tenant_id', 'name', 'code', 'type', 'is_active'];
+    protected $fillable = ['tenant_id', 'name', 'value', 'code', 'description', 'configuration', 'is_active'];
 
     protected $casts = [
-        'is_active' => 'boolean',
-        'type'      => PaymentMethodType::class,
+        'is_active'     => 'boolean',
+        'configuration' => 'array',
     ];
 
     public function configs(): HasMany

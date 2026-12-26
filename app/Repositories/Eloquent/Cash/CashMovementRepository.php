@@ -17,4 +17,23 @@ class CashMovementRepository extends BaseRepository implements CashMovementRepos
     {
         return true;
     }
+
+    public function allWithFilters(array $filters): mixed
+    {
+        $q = $this->query();
+
+        if (!empty($filters['cash_session_id'])) {
+            $q->where('cash_session_id', $filters['cash_session_id']);
+        }
+
+        if (!empty($filters['branch_id'])) {
+            $q->where('branch_id', $filters['branch_id']);
+        }
+
+        if (!empty($filters['type'])) {
+            $q->where('type', $filters['type']);
+        }
+
+        return $q->orderByDesc('created_at')->get();
+    }
 }

@@ -28,8 +28,18 @@ class OrderService
         return $this->repository->update($id, $data);
     }
 
+    public function patch(int $id, string $field, mixed $value): mixed
+    {
+        return $this->repository->patch($id, $field, $value);
+    }
+
     public function delete(int $id): bool
     {
         return $this->repository->delete($id);
+    }
+
+    public function addItem(int $orderId, array $data): mixed
+    {
+        return $this->repository->addItem($orderId, $data);
     }
 }

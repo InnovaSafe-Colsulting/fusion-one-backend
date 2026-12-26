@@ -10,7 +10,6 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Password;
 use Tymon\JWTAuth\Facades\JWTAuth;
-use Tymon\JWTAuth\Facades\JWTFactory;
 
 class AuthService
 {
@@ -130,23 +129,16 @@ class AuthService
 
     private function generateTempToken(int $userId): string
     {
-        $claims = JWTFactory::sub($userId)
-            ->mfa_pending(true)
-            ->setTTL((int) config('auth.temp_token_ttl', 5))
-            ->make();
-
-        return JWTAuth::encode($claims)->get();
+        $ttl  = (int) config('auth.temp_token_ttl', 5);
+        $user = \App\Models\User::find($userId);
+        return JWTAuth::claims(['mfa_pending' => true, 'exp' => now()->addMinutes($ttl)->timestamp])
+            ->fromUser($user);
     }
 
     private function generateAccessToken($user): string
     {
-        $claims = JWTFactory::sub($user->id)
-            ->email($user->email)
-            ->role($user->roles()->first()?->name ?? 'user')
-            ->tenantId($user->tenant_id)
-            ->setTTL((int) config('auth.access_token_ttl', 480))
-            ->make();
-
-        return JWTAuth::encode($claims)->get();
+        $ttl = (int) config('auth.access_token_ttl', 480);
+        return JWTAuth::claims(['exp' => now()->addMinutes($ttl)->timestamp])
+            ->fromUser($user);
     }
 }

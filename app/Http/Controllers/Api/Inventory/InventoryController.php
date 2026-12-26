@@ -53,6 +53,11 @@ class InventoryController extends Controller
         return response()->json(['total_average_cost' => $this->service->getTotalAverageCost()]);
     }
 
+    public function stock(Request $request): JsonResponse
+    {
+        return response()->json($this->service->getStock($request->only(['warehouse_id', 'product_id', 'search'])));
+    }
+
     public function destroy(int $id): JsonResponse
     {
         $this->service->delete($id);

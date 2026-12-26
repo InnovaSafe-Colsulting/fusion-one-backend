@@ -25,4 +25,19 @@ class PaymentMethodConfigRepository extends BaseRepository implements PaymentMet
             ->where('is_active', 1)
             ->get();
     }
+
+    public function upsert(array $data): mixed
+    {
+        $record = $this->query()
+            ->where('payment_method_id', $data['payment_method_id'])
+            ->where('key', $data['key'])
+            ->first();
+
+        if ($record) {
+            $record->update($data);
+            return $record->fresh();
+        }
+
+        return $this->create($data);
+    }
 }

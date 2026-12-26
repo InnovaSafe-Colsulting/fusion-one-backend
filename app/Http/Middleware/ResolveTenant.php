@@ -3,7 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Context\TenantContext;
-use App\Models\Tenats;
+use App\Models\Tenants;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -14,13 +14,13 @@ class ResolveTenant
 
     public function handle(Request $request, Closure $next): Response
     {
-        $tenantId = $request->header('X-Tenant-ID');
+        $tenantId = $request->header('X-Tenant-ID') ?? $request->query('tenant_id');
 
         if (!$tenantId) {
             return response()->json(['message' => 'Tenant not identified.'], 400);
         }
 
-        $tenant = Tenats::where('id', $tenantId)->where('status', 1)->first();
+        $tenant = Tenants::where('id', $tenantId)->where('status', 1)->first();
 
         if (!$tenant) {
             return response()->json(['message' => 'Tenant not found or inactive.'], 403);

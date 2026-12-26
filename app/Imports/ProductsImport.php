@@ -2,6 +2,7 @@
 
 namespace App\Imports;
 
+use App\Models\Product;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Concerns\ToCollection;
@@ -41,7 +42,7 @@ class ProductsImport implements ToCollection, WithHeadingRow
 
             $estado = isset($row['estado']) ? (int) $row['estado'] : 1;
 
-            DB::table('products')->insert([
+            Product::create([
                 'tenant_id'       => $this->tenantId,
                 'name'            => $name,
                 'sku'             => trim($row['sku'] ?? ''),
@@ -52,8 +53,6 @@ class ProductsImport implements ToCollection, WithHeadingRow
                 'is_active'       => $estado === 1,
                 'category_id'     => !empty($row['category_id']) ? (int) $row['category_id'] : null,
                 'type_product_id' => !empty($row['type_product_id']) ? (int) $row['type_product_id'] : null,
-                'created_at'      => now(),
-                'updated_at'      => now(),
             ]);
 
             $this->created++;

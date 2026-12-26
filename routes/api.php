@@ -9,6 +9,7 @@ Route::prefix('auth')->group(function () {
     Route::post('verify-mfa', [\App\Http\Controllers\Api\Auth\AuthController::class, 'verifyMfa']);
     Route::post('forgot-password', [\App\Http\Controllers\Api\Auth\AuthController::class, 'forgotPassword']);
     Route::post('reset-password', [\App\Http\Controllers\Api\Auth\AuthController::class, 'resetPassword']);
+    Route::middleware('auth:api')->post('refresh', [\App\Http\Controllers\Api\Auth\AuthController::class, 'refresh']);
 });
 
 Route::middleware(['auth:api', 'tenant'])->group(function () {
@@ -40,6 +41,7 @@ Route::middleware(['auth:api', 'tenant'])->group(function () {
     Route::post('administration/company/logo', [\App\Http\Controllers\Api\Admin\CompanyController::class, 'uploadLogo']);
     Route::delete('administration/company/logo', [\App\Http\Controllers\Api\Admin\CompanyController::class, 'deleteLogo']);
     Route::get('administration/fiscal-data', [\App\Http\Controllers\Api\Admin\CompanyController::class, 'fiscalData']);
+    Route::post('administration/fiscal-data', [\App\Http\Controllers\Api\Admin\CompanyController::class, 'updateFiscalData']);
     Route::put('administration/fiscal-data', [\App\Http\Controllers\Api\Admin\CompanyController::class, 'updateFiscalData']);
     Route::delete('administration/fiscal-data', [\App\Http\Controllers\Api\Admin\CompanyController::class, 'deleteFiscalData']);
     Route::get('role-permissions', [\App\Http\Controllers\Api\Admin\RolePermissionController::class, 'index']);
@@ -54,7 +56,8 @@ Route::middleware(['auth:api', 'tenant'])->group(function () {
     Route::apiResource('permissions', \App\Http\Controllers\Api\Admin\PermissionController::class);
     Route::apiResource('taxes', \App\Http\Controllers\Api\Admin\TaxController::class);
     Route::get('payment-methods/active', [\App\Http\Controllers\Api\Admin\PaymentMethodController::class, 'active']);
-    Route::get('payment-methods/types', [\App\Http\Controllers\Api\Admin\PaymentMethodController::class, 'types']);
+    Route::get('payment-methods/types', fn() => response()->json([]));
+    Route::get('payment-methods/{payment_method}/field-value', [\App\Http\Controllers\Api\Admin\PaymentMethodController::class, 'fieldValue']);
     Route::patch('payment-methods/{payment_method}/status', [\App\Http\Controllers\Api\Admin\PaymentMethodController::class, 'toggleStatus']);
     Route::get('payment-method-configs', [\App\Http\Controllers\Api\Admin\PaymentMethodConfigController::class, 'index']);
     Route::post('payment-method-configs', [\App\Http\Controllers\Api\Admin\PaymentMethodConfigController::class, 'store']);
@@ -89,11 +92,17 @@ Route::middleware(['auth:api', 'tenant'])->group(function () {
     Route::post('product-variants/bulk-import', [\App\Http\Controllers\Api\Products\ProductVariantController::class, 'bulkImport']);
     Route::apiResource('product-variants', \App\Http\Controllers\Api\Products\ProductVariantController::class);
     Route::get('ingredients/active', [\App\Http\Controllers\Api\Products\IngredientController::class, 'active']);
+    Route::get('ingredients/template', [\App\Http\Controllers\Api\Products\IngredientController::class, 'template']);
+    Route::post('ingredients/import', [\App\Http\Controllers\Api\Products\IngredientController::class, 'import']);
     Route::patch('ingredients/{ingredient}/status', [\App\Http\Controllers\Api\Products\IngredientController::class, 'toggleStatus']);
     Route::apiResource('ingredients', \App\Http\Controllers\Api\Products\IngredientController::class);
     Route::patch('recipes/{recipe}/status', [\App\Http\Controllers\Api\Products\RecipeController::class, 'toggleStatus']);
+    Route::get('recipes/template', [\App\Http\Controllers\Api\Products\RecipeController::class, 'template']);
+    Route::post('recipes/import', [\App\Http\Controllers\Api\Products\RecipeController::class, 'import']);
     Route::apiResource('recipes', \App\Http\Controllers\Api\Products\RecipeController::class);
     Route::get('combos/active', [\App\Http\Controllers\Api\Products\ComboController::class, 'active']);
+    Route::get('combos/template', [\App\Http\Controllers\Api\Products\ComboController::class, 'template']);
+    Route::post('combos/import', [\App\Http\Controllers\Api\Products\ComboController::class, 'import']);
     Route::patch('combos/{combo}/status', [\App\Http\Controllers\Api\Products\ComboController::class, 'toggleStatus']);
     Route::apiResource('combos', \App\Http\Controllers\Api\Products\ComboController::class);
     Route::patch('modifiers/{modifier}/status', [\App\Http\Controllers\Api\Products\ModifierController::class, 'toggleStatus']);
@@ -115,6 +124,7 @@ Route::middleware(['auth:api', 'tenant'])->group(function () {
     Route::patch('warehouse-types/{warehouse_type}/status', [\App\Http\Controllers\Api\Inventory\WarehouseTypeController::class, 'toggleStatus']);
     Route::apiResource('warehouse-types', \App\Http\Controllers\Api\Inventory\WarehouseTypeController::class);
     Route::get('inventory/total-average-cost', [\App\Http\Controllers\Api\Inventory\InventoryController::class, 'totalAverageCost']);
+    Route::get('inventory/stock', [\App\Http\Controllers\Api\Inventory\InventoryController::class, 'stock']);
     Route::patch('inventory/{inventory}/quantities', [\App\Http\Controllers\Api\Inventory\InventoryController::class, 'updateQuantities']);
     Route::apiResource('inventory', \App\Http\Controllers\Api\Inventory\InventoryController::class);
     Route::patch('inventory-movements/by-reference/{inventoryId}', [\App\Http\Controllers\Api\Inventory\InventoryMovementController::class, 'updateByReference']);
@@ -128,15 +138,31 @@ Route::middleware(['auth:api', 'tenant'])->group(function () {
 
     // POS
     Route::get('restaurant-tables/active', [\App\Http\Controllers\Api\POS\RestaurantTableController::class, 'active']);
+    Route::get('restaurant-tables/{id}/status', [\App\Http\Controllers\Api\POS\RestaurantTableController::class, 'status']);
+    Route::get('restaurant-tables/{id}/active-order', [\App\Http\Controllers\Api\POS\RestaurantTableController::class, 'activeOrder']);
+    Route::post('restaurant-tables/{id}/open-order', [\App\Http\Controllers\Api\POS\RestaurantTableController::class, 'openOrder']);
+    Route::patch('restaurant-tables/{id}/transfer', [\App\Http\Controllers\Api\POS\RestaurantTableController::class, 'transfer']);
+    Route::patch('restaurant-tables/{id}/merge', [\App\Http\Controllers\Api\POS\RestaurantTableController::class, 'merge']);
+    Route::patch('restaurant-tables/{id}/close', [\App\Http\Controllers\Api\POS\RestaurantTableController::class, 'close']);
     Route::apiResource('restaurant-tables', \App\Http\Controllers\Api\POS\RestaurantTableController::class);
-    Route::apiResource('orders', \App\Http\Controllers\Api\POS\OrderController::class);
+    Route::post('orders/{orderId}/items', [\App\Http\Controllers\Api\POS\OrderController::class, 'addItem']);
+    Route::patch('orders/{orderId}/field', [\App\Http\Controllers\Api\POS\OrderController::class, 'patch']);
+    Route::apiResource('orders', \App\Http\Controllers\Api\POS\OrderController::class)->parameters(['orders' => 'orderId']);
     Route::apiResource('invoices', \App\Http\Controllers\Api\POS\InvoiceController::class);
     Route::apiResource('payments', \App\Http\Controllers\Api\POS\PaymentController::class);
 
     // Kitchen
+    Route::get('dishes/active', [\App\Http\Controllers\Api\Kitchen\DishController::class, 'active']);
+    Route::patch('dishes/{id}/status', [\App\Http\Controllers\Api\Kitchen\DishController::class, 'toggleStatus']);
+    Route::post('dishes/{id}/prepare', [\App\Http\Controllers\Api\Kitchen\DishController::class, 'prepare']);
+    Route::apiResource('dishes', \App\Http\Controllers\Api\Kitchen\DishController::class);
+    Route::get('kitchen-orders/stream', [\App\Http\Controllers\Api\Kitchen\KitchenOrderController::class, 'stream']);
+    Route::patch('kitchen-orders/{id}/status', [\App\Http\Controllers\Api\Kitchen\KitchenOrderController::class, 'updateStatus']);
     Route::apiResource('kitchen-orders', \App\Http\Controllers\Api\Kitchen\KitchenOrderController::class);
 
     // Cash
+    Route::get('cash-registers/current', [\App\Http\Controllers\Api\Cash\CashRegisterController::class, 'current']);
+    Route::post('cash-registers/{id}/close', [\App\Http\Controllers\Api\Cash\CashRegisterController::class, 'close']);
     Route::apiResource('cash-registers', \App\Http\Controllers\Api\Cash\CashRegisterController::class);
     Route::apiResource('cash-sessions', \App\Http\Controllers\Api\Cash\CashSessionController::class);
     Route::apiResource('cash-movements', \App\Http\Controllers\Api\Cash\CashMovementController::class);
@@ -153,9 +179,22 @@ Route::middleware(['auth:api', 'tenant'])->group(function () {
     Route::apiResource('gift-cards', \App\Http\Controllers\Api\Customers\GiftCardController::class);
 
     // Staff
+    Route::get('employees/{id}/performance', [\App\Http\Controllers\Api\Staff\EmployeeController::class, 'performance']);
+    Route::patch('employees/{id}/status', [\App\Http\Controllers\Api\Staff\EmployeeController::class, 'toggleStatus']);
     Route::apiResource('employees', \App\Http\Controllers\Api\Staff\EmployeeController::class);
+    Route::patch('positions/{id}/status', [\App\Http\Controllers\Api\Staff\PositionController::class, 'toggleStatus']);
     Route::apiResource('positions', \App\Http\Controllers\Api\Staff\PositionController::class);
+    Route::patch('shifts/{id}/status', [\App\Http\Controllers\Api\Staff\ShiftController::class, 'toggleStatus']);
     Route::apiResource('shifts', \App\Http\Controllers\Api\Staff\ShiftController::class);
+    Route::patch('schedules/{id}/status', [\App\Http\Controllers\Api\Staff\ScheduleController::class, 'toggleStatus']);
+    Route::apiResource('schedules', \App\Http\Controllers\Api\Staff\ScheduleController::class);
+    Route::get('commission-rules/types', [\App\Http\Controllers\Api\Staff\CommissionRuleController::class, 'types']);
+    Route::patch('commission-rules/{id}/status', [\App\Http\Controllers\Api\Staff\CommissionRuleController::class, 'toggleStatus']);
+    Route::apiResource('commission-rules', \App\Http\Controllers\Api\Staff\CommissionRuleController::class);
+    Route::patch('employee-commissions/{id}/status', [\App\Http\Controllers\Api\Staff\EmployeeCommissionController::class, 'toggleStatus']);
+    Route::apiResource('employee-commissions', \App\Http\Controllers\Api\Staff\EmployeeCommissionController::class)->only(['index', 'show']);
+    Route::patch('tips/{id}/status', [\App\Http\Controllers\Api\Staff\TipController::class, 'toggleStatus']);
+    Route::apiResource('tips', \App\Http\Controllers\Api\Staff\TipController::class);
 
     // Music
     Route::apiResource('playlists', \App\Http\Controllers\Api\Music\PlaylistController::class);
@@ -166,4 +205,10 @@ Route::middleware(['auth:api', 'tenant'])->group(function () {
 
     // Delivery
     Route::apiResource('delivery-orders', \App\Http\Controllers\Api\Delivery\DeliveryOrderController::class);
+
+    // Discounts
+    Route::get('discounts/active', [\App\Http\Controllers\Api\Discounts\DiscountController::class, 'active']);
+    Route::get('discounts/active/{id}', [\App\Http\Controllers\Api\Discounts\DiscountController::class, 'activeById']);
+    Route::patch('discounts/{discount}/status', [\App\Http\Controllers\Api\Discounts\DiscountController::class, 'toggleStatus']);
+    Route::apiResource('discounts', \App\Http\Controllers\Api\Discounts\DiscountController::class);
 });

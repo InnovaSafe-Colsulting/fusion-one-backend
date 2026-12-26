@@ -2,19 +2,29 @@
 
 namespace App\Services\Admin;
 
-use App\Enums\PaymentMethodType;
+use App\Context\TenantContext;
 use App\Repositories\Interfaces\Admin\PaymentMethodRepositoryInterface;
 use App\Services\CacheService;
-use Illuminate\Support\Facades\Cache;
-use Tymon\JWTAuth\Facades\JWTAuth;
 
 class PaymentMethodService
 {
-    public function __construct(private PaymentMethodRepositoryInterface $repository) {}
+    public function __construct(
+        private PaymentMethodRepositoryInterface $repository,
+        private TenantContext $tenantContext,
+    ) {}
 
     private function tenantId(): int
     {
-        return (int) JWTAuth::parseToken()->getPayload()->get('tenantId');
+        return (int) $this->tenantContext->getTenantId();
+    }
+
+    private function mapData(array $data): array
+    {
+        if (array_key_exists('config', $data)) {
+            $data['configuration'] = $data['config'];
+            unset($data['config']);
+        }
+        return $data;
     }
 
     public function getAll(array $filters = []): mixed
@@ -29,14 +39,15 @@ class PaymentMethodService
 
     public function create(array $data): mixed
     {
-        $result = $this->repository->create($data);
+        $data['code'] = str($data['name'])->slug('-')->toString();
+        $result = $this->repository->create($this->mapData($data));
         CacheService::flushPaymentMethods($this->tenantId());
         return $result;
     }
 
     public function update(int $id, array $data): mixed
     {
-        $result = $this->repository->update($id, $data);
+        $result = $this->repository->update($id, $this->mapData($data));
         CacheService::flushPaymentMethods($this->tenantId());
         return $result;
     }
@@ -61,11 +72,5 @@ class PaymentMethodService
         return CacheService::remember($key, CacheService::TTL_SHORT, fn() => $this->repository->allActive());
     }
 
-    public function getTypes(): array
-    {
-        return collect(PaymentMethodType::cases())->map(fn($case) => [
-            'value' => $case->value,
-            'label' => $case->label(),
-        ])->values()->toArray();
-    }
+
 }

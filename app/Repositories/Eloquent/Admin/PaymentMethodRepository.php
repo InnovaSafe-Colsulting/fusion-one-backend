@@ -18,6 +18,13 @@ class PaymentMethodRepository extends BaseRepository implements PaymentMethodRep
         return true;
     }
 
+    public function all(array $filters = []): mixed
+    {
+        return $this->query()
+            ->select('id', 'name', 'code', 'value', 'description', 'configuration', 'is_active')
+            ->get();
+    }
+
     public function updateStatus(int $id, bool $isActive): mixed
     {
         $method = $this->query()->findOrFail($id);
@@ -29,7 +36,7 @@ class PaymentMethodRepository extends BaseRepository implements PaymentMethodRep
     {
         return $this->query()
             ->where('is_active', true)
-            ->select('id', 'name', 'code', 'type')
+            ->select('id', 'name', 'code', 'value', 'description')
             ->get();
     }
 

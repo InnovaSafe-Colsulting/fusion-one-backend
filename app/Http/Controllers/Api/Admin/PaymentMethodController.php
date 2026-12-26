@@ -24,10 +24,10 @@ class PaymentMethodController extends Controller
         }
     }
 
-    public function show(int $id): JsonResponse
+    public function show(string $payment_method): JsonResponse
     {
         try {
-            return response()->json($this->service->getById($id));
+            return response()->json($this->service->getById((int) $payment_method));
         } catch (ModelNotFoundException) {
             return response()->json(['message' => 'Método de pago no encontrado'], 404);
         } catch (Throwable $e) {
@@ -44,10 +44,10 @@ class PaymentMethodController extends Controller
         }
     }
 
-    public function update(UpdatePaymentMethodRequest $request, int $id): JsonResponse
+    public function update(UpdatePaymentMethodRequest $request, string $payment_method): JsonResponse
     {
         try {
-            return response()->json($this->service->update($id, $request->validated()));
+            return response()->json($this->service->update((int) $payment_method, $request->validated()));
         } catch (ModelNotFoundException) {
             return response()->json(['message' => 'Método de pago no encontrado'], 404);
         } catch (Throwable $e) {
@@ -55,10 +55,10 @@ class PaymentMethodController extends Controller
         }
     }
 
-    public function destroy(int $id): JsonResponse
+    public function destroy(string $payment_method): JsonResponse
     {
         try {
-            $this->service->delete($id);
+            $this->service->delete((int) $payment_method);
             return response()->json(['message' => 'Método de pago eliminado correctamente']);
         } catch (ModelNotFoundException) {
             return response()->json(['message' => 'Método de pago no encontrado'], 404);
@@ -67,16 +67,35 @@ class PaymentMethodController extends Controller
         }
     }
 
-    public function toggleStatus(int $id): JsonResponse
+    public function toggleStatus(string $payment_method): JsonResponse
     {
         try {
             $isActive = (bool) request()->input('is_active');
-            $method = $this->service->toggleStatus($id, $isActive);
+            $method = $this->service->toggleStatus((int) $payment_method, $isActive);
             return response()->json(['message' => 'Estado actualizado correctamente', 'data' => $method]);
         } catch (ModelNotFoundException) {
             return response()->json(['message' => 'Método de pago no encontrado'], 404);
         } catch (Throwable $e) {
             return response()->json(['message' => 'Error al actualizar estado', 'error' => $e->getMessage()], 500);
+        }
+    }
+
+    public function fieldValue(string $payment_method, Request $request): JsonResponse
+    {
+        $allowed = ['name', 'value', 'description', 'configuration'];
+        $field = $request->query('field');
+
+        if (!in_array($field, $allowed)) {
+            return response()->json(['message' => 'Campo no permitido'], 422);
+        }
+
+        try {
+            $method = $this->service->getById((int) $payment_method);
+            return response()->json(['field' => $field, 'value' => $method->$field]);
+        } catch (ModelNotFoundException) {
+            return response()->json(['message' => 'Método de pago no encontrado'], 404);
+        } catch (Throwable $e) {
+            return response()->json(['message' => 'Error al obtener campo', 'error' => $e->getMessage()], 500);
         }
     }
 
@@ -89,8 +108,5 @@ class PaymentMethodController extends Controller
         }
     }
 
-    public function types(): JsonResponse
-    {
-        return response()->json($this->service->getTypes());
-    }
+
 }

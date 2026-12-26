@@ -32,7 +32,7 @@ class RecipeRepository extends BaseRepository implements RecipeRepositoryInterfa
     public function findWithIngredients(int $id): mixed
     {
         return $this->query()
-            ->with(['ingredients.ingredient:id,name,unit'])
+            ->with(['ingredients.ingredient:id,name'])
             ->findOrFail($id);
     }
 
@@ -40,6 +40,7 @@ class RecipeRepository extends BaseRepository implements RecipeRepositoryInterfa
     {
         $record = $this->findById($id);
         $record->update(['is_active' => !$record->is_active]);
+        $record->ingredients()->update(['is_active' => $record->is_active]);
         return $record->fresh();
     }
 }

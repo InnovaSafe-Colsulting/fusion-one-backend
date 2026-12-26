@@ -36,4 +36,9 @@ class PositionController extends Controller
         $this->service->delete($id);
         return response()->json(null, 204);
     }
+
+    public function toggleStatus(int $id): JsonResponse
+    {
+        return response()->json($this->service->toggleStatus($id));
+    }
 }

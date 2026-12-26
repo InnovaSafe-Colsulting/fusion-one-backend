@@ -4,6 +4,7 @@ namespace App\Services\Products;
 
 use App\Repositories\Interfaces\Products\RecipeRepositoryInterface;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class RecipeService
 {
@@ -31,7 +32,7 @@ class RecipeService
                 $recipe->ingredients()->createMany($ingredients);
             }
 
-            return $recipe->load('ingredients.ingredient:id,name,unit');
+            return $recipe->load('ingredients.ingredient:id,name');
         });
     }
 
@@ -41,6 +42,9 @@ class RecipeService
             $ingredients = $data['ingredients'] ?? null;
             unset($data['ingredients']);
 
+            Log::info("id:". $id);
+            Log::info("data");
+            Log::info($data);
             $recipe = $this->repository->update($id, $data);
 
             if ($ingredients !== null) {
@@ -48,7 +52,7 @@ class RecipeService
                 $recipe->ingredients()->createMany($ingredients);
             }
 
-            return $recipe->load('ingredients.ingredient:id,name,unit');
+            return $recipe->load('ingredients.ingredient:id,name');
         });
     }
 

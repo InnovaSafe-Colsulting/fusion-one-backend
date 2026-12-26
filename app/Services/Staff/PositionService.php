@@ -32,4 +32,9 @@ class PositionService
     {
         return $this->repository->delete($id);
     }
+
+    public function toggleStatus(int $id): mixed
+    {
+        return $this->repository->toggleStatus($id);
+    }
 }

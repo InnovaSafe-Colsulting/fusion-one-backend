@@ -17,4 +17,11 @@ class PositionRepository extends BaseRepository implements PositionRepositoryInt
     {
         return true;
     }
+
+    public function toggleStatus(int $id): mixed
+    {
+        $position = $this->query()->findOrFail($id);
+        $position->update(['status' => $position->status === 'active' ? 'inactive' : 'active']);
+        return $position->fresh();
+    }
 }

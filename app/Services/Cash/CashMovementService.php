@@ -10,7 +10,7 @@ class CashMovementService
 
     public function getAll(array $filters = []): mixed
     {
-        return $this->repository->all($filters);
+        return $this->repository->allWithFilters($filters);
     }
 
     public function getById(int $id): mixed

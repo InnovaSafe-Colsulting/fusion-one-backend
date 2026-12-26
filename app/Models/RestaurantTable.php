@@ -10,7 +10,7 @@ class RestaurantTable extends Model
 
     protected $fillable = [
         'tenant_id', 'branch_id', 'name', 'capacity', 'status',
-        'position_x', 'position_y', 'is_active',
+        'position_x', 'position_y', 'is_active', 'area',
     ];
 
     protected $casts = [

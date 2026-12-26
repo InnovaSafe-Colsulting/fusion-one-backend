@@ -20,7 +20,7 @@ class PaymentMethodConfigService
 
     public function create(array $data): mixed
     {
-        return $this->repository->create($data);
+        return $this->repository->upsert($data);
     }
 
     public function update(int $id, array $data): mixed

@@ -91,7 +91,9 @@ use App\Repositories\Eloquent\POS\PaymentRepository;
 
 // Kitchen
 use App\Repositories\Interfaces\Kitchen\KitchenOrderRepositoryInterface;
+use App\Repositories\Interfaces\Kitchen\DishRepositoryInterface;
 use App\Repositories\Eloquent\Kitchen\KitchenOrderRepository;
+use App\Repositories\Eloquent\Kitchen\DishRepository;
 
 // Cash
 use App\Repositories\Interfaces\Cash\CashRegisterRepositoryInterface;
@@ -121,9 +123,17 @@ use App\Repositories\Eloquent\Customers\GiftCardRepository;
 use App\Repositories\Interfaces\Staff\EmployeeRepositoryInterface;
 use App\Repositories\Interfaces\Staff\PositionRepositoryInterface;
 use App\Repositories\Interfaces\Staff\ShiftRepositoryInterface;
+use App\Repositories\Interfaces\Staff\ScheduleRepositoryInterface;
+use App\Repositories\Interfaces\Staff\CommissionRuleRepositoryInterface;
+use App\Repositories\Interfaces\Staff\EmployeeCommissionRepositoryInterface;
+use App\Repositories\Interfaces\Staff\TipRepositoryInterface;
 use App\Repositories\Eloquent\Staff\EmployeeRepository;
 use App\Repositories\Eloquent\Staff\PositionRepository;
 use App\Repositories\Eloquent\Staff\ShiftRepository;
+use App\Repositories\Eloquent\Staff\ScheduleRepository;
+use App\Repositories\Eloquent\Staff\CommissionRuleRepository;
+use App\Repositories\Eloquent\Staff\EmployeeCommissionRepository;
+use App\Repositories\Eloquent\Staff\TipRepository;
 
 // Music
 use App\Repositories\Interfaces\Music\PlaylistRepositoryInterface;
@@ -138,6 +148,10 @@ use App\Repositories\Eloquent\Reservations\ReservationRepository;
 // Delivery
 use App\Repositories\Interfaces\Delivery\DeliveryOrderRepositoryInterface;
 use App\Repositories\Eloquent\Delivery\DeliveryOrderRepository;
+
+// Discounts
+use App\Repositories\Interfaces\Discounts\DiscountRepositoryInterface;
+use App\Repositories\Eloquent\Discounts\DiscountRepository;
 
 // Dashboard
 use App\Repositories\Interfaces\Dashboard\DashboardRepositoryInterface;
@@ -194,6 +208,7 @@ class RepositoryServiceProvider extends ServiceProvider
             PaymentRepositoryInterface::class           => PaymentRepository::class,
             // Kitchen
             KitchenOrderRepositoryInterface::class      => KitchenOrderRepository::class,
+            DishRepositoryInterface::class              => DishRepository::class,
             // Cash
             CashRegisterRepositoryInterface::class      => CashRegisterRepository::class,
             CashSessionRepositoryInterface::class       => CashSessionRepository::class,
@@ -207,9 +222,13 @@ class RepositoryServiceProvider extends ServiceProvider
             LoyaltyAccountRepositoryInterface::class    => LoyaltyAccountRepository::class,
             GiftCardRepositoryInterface::class          => GiftCardRepository::class,
             // Staff
-            EmployeeRepositoryInterface::class          => EmployeeRepository::class,
-            PositionRepositoryInterface::class          => PositionRepository::class,
-            ShiftRepositoryInterface::class             => ShiftRepository::class,
+            EmployeeRepositoryInterface::class             => EmployeeRepository::class,
+            PositionRepositoryInterface::class             => PositionRepository::class,
+            ShiftRepositoryInterface::class                => ShiftRepository::class,
+            ScheduleRepositoryInterface::class             => ScheduleRepository::class,
+            CommissionRuleRepositoryInterface::class       => CommissionRuleRepository::class,
+            EmployeeCommissionRepositoryInterface::class   => EmployeeCommissionRepository::class,
+            TipRepositoryInterface::class                  => TipRepository::class,
             // Music
             PlaylistRepositoryInterface::class          => PlaylistRepository::class,
             MusicRequestRepositoryInterface::class      => MusicRequestRepository::class,
@@ -217,6 +236,8 @@ class RepositoryServiceProvider extends ServiceProvider
             ReservationRepositoryInterface::class       => ReservationRepository::class,
             // Delivery
             DeliveryOrderRepositoryInterface::class     => DeliveryOrderRepository::class,
+            // Discounts
+            DiscountRepositoryInterface::class          => DiscountRepository::class,
             // Dashboard
             DashboardRepositoryInterface::class         => DashboardRepository::class,
         ];

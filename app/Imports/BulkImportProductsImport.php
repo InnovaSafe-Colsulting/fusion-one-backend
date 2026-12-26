@@ -2,6 +2,7 @@
 
 namespace App\Imports;
 
+use App\Models\Product;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Concerns\ToCollection;
@@ -96,7 +97,7 @@ class BulkImportProductsImport implements ToCollection, WithHeadingRow
                     ->update(['error' => implode(', ', $errors)]);
                 $this->errorsCount++;
             } else {
-                DB::table('products')->insert([
+                Product::create([
                     'tenant_id'       => $this->tenantId,
                     'name'            => $row->name,
                     'sku'             => $row->sku ?: null,
@@ -107,8 +108,6 @@ class BulkImportProductsImport implements ToCollection, WithHeadingRow
                     'is_active'       => $row->is_active === '1' || $row->is_active === 'true',
                     'category_id'     => $row->category_id ?: null,
                     'type_product_id' => $row->type_product_id ?: null,
-                    'created_at'      => now(),
-                    'updated_at'      => now(),
                 ]);
                 $this->registersOk++;
             }
